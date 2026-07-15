@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام دعم طلاب الجامعة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-dark:#131f2c;
+    --navy:#1c3350;
+    --navy-light:#26456b;
+    --gold:#f0b90b;
+    --gold-dark:#d99e00;
+    --bg:#eef1f4;
+    --border:#e2e6ea;
+    --text:#243140;
+    --muted:#6b7a89;
+    --success-bg:#e8f6ec; --success-text:#1e7d34;
+    --error-bg:#fdecea; --error-text:#c0392b;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body{ font-family:'Cairo', Tahoma, Arial, sans-serif; background:var(--bg); color:var(--text); }
+
+  .topbar{ background:var(--navy-dark); color:#fff; padding:14px 30px; }
+  .topbar-inner{ max-width:960px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; }
+  .brand{ display:flex; align-items:center; gap:12px; }
+  .brand-icon{ width:42px; height:42px; border-radius:50%; background:var(--gold); color:var(--navy-dark);
+    display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+  .brand-text strong{ display:block; font-size:17px; font-weight:700; }
+  .brand-text span{ display:block; font-size:12px; color:#a7b6c5; margin-top:2px; }
+  .lang-toggle{ width:38px; height:38px; border-radius:50%; background:transparent; border:1px solid rgba(255,255,255,.35);
+    color:#fff; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit; }
+  .lang-toggle:hover{ background:rgba(255,255,255,.08); }
+
+  .subbar{ background:#f4f6f8; border-bottom:1px solid var(--border); padding:9px 30px; font-size:13px; color:var(--muted); text-align:center; }
+
+  .wrap{ max-width:640px; margin:28px auto 60px; padding:0 20px; }
+
+  .notice{ background:#fffcf0; border:1px solid var(--gold); border-radius:10px; margin-bottom:18px; }
+  .notice-tag{ display:inline-block; background:var(--gold); color:var(--navy-dark); font-weight:700; font-size:12.5px;
+    padding:6px 16px; border-radius:8px 0 8px 0; margin-bottom:10px; }
+  .notice-body{ padding:0 16px 14px; font-size:13.5px; color:#4a4a4a; line-height:1.9; }
+
+  .tabs{ display:flex; gap:8px; margin-bottom:14px; }
+  .tab{ flex:1; padding:11px; border:1px solid var(--border); background:#fff; border-radius:8px; cursor:pointer;
+    font-family:inherit; font-size:14px; font-weight:700; color:var(--muted); }
+  .tab.active{ background:var(--navy); color:#fff; border-color:var(--navy); }
+
+  .card{ background:#fff; border-radius:12px; box-shadow:0 6px 20px rgba(20,30,45,.08); border:1px solid var(--border);
+    overflow:hidden; margin-bottom:20px; }
+  .card-head{ background:var(--navy); color:#fff; padding:14px 20px; font-weight:700; font-size:15px;
+    display:flex; align-items:center; gap:8px; }
+  .card-head .lock{ font-size:14px; }
+  .card-body{ padding:22px 20px; }
+
+  .form-row{ display:flex; align-items:center; gap:14px; margin-bottom:14px; }
+  .form-row label{ width:98px; flex-shrink:0; font-size:13px; color:var(--navy); font-weight:700; text-align:right; }
+  .form-row .field{ flex:1; }
+
+  input, textarea, select{
+    width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px;
+    font-size:14px; font-family:inherit; background:#fbfbfc; color:var(--text);
+  }
+  textarea{ resize:vertical; }
+  input:focus, textarea:focus, select:focus{
+    outline:none; border-color:var(--gold); box-shadow:0 0 0 3px rgba(240,185,11,.18); background:#fff;
+  }
+
+  .btn{ display:inline-block; padding:11px 22px; border-radius:8px; border:none; font-weight:700;
+    font-size:14px; cursor:pointer; font-family:inherit; transition:.15s; }
+  .btn-gold{ background:var(--gold); color:var(--navy-dark); }
+  .btn-gold:hover{ background:var(--gold-dark); }
+  .btn-block{ width:100%; }
+  .btn-outline{ background:transparent; border:1px solid var(--navy); color:var(--navy); padding:8px 18px; font-size:13px; }
+  .btn-outline:hover{ background:var(--navy); color:#fff; }
+  .btn-danger{ background:#e0483e; color:#fff; padding:8px 18px; font-size:13px; }
+  .btn-danger:hover{ background:#c73b32; }
+
+  .msg{ padding:10px; border-radius:8px; margin-top:12px; text-align:center; font-size:13.5px; }
+  .success{ background:var(--success-bg); color:var(--success-text); }
+  .error{ background:var(--error-bg); color:var(--error-text); }
+
+  .ticket{ background:#f8f9fb; border-right:4px solid var(--gold); padding:15px 16px; margin:10px 0; border-radius:8px; }
+  .ticket strong{ font-size:15px; }
+  .status{ font-size:12.5px; padding:3px 12px; border-radius:20px; font-weight:700; }
+  .status-open{ color:#8a6400; background:#fff3cd; }
+  .status-in_progress{ color:#004085; background:#cce5ff; }
+  .status-closed{ color:#155724; background:#d4edda; }
+
+  .hidden{ display:none; }
+  .welcome-row{ display:flex; align-items:center; justify-content:space-between; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-icon">🎓</div>
+      <div class="brand-text">
+        <strong id="brandTitle">خدمات الطالب</strong>
+        <span id="brandSubtitle">نظام دعم طلاب الجامعة</span>
+      </div>
+    </div>
+    <button class="lang-toggle" id="langToggleBtn" onclick="toggleLanguage()">En</button>
+  </div>
+</div>
+<div class="subbar" id="subbarText">مرحباً بك في بوابة خدمات الطالب — قدّم طلبك وتابع حالته أولاً بأول</div>
+
+<div class="wrap">
+
+  <div id="authSection">
+
+    <div class="notice">
+      <span class="notice-tag" id="noticeTag">تنويه</span>
+      <div class="notice-body" id="noticeBody">
+        استخدم بريدك الجامعي وكلمة المرور الخاصة بك لتسجيل الدخول. الطلبة الجدد يمكنهم إنشاء حساب من تبويب "حساب جديد".
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" id="tabLoginBtn" onclick="showTab('login')">تسجيل الدخول</button>
+      <button class="tab" id="tabRegisterBtn" onclick="showTab('register')">حساب جديد</button>
+    </div>
+
+    <div id="loginTab" class="card">
+      <div class="card-head"><span class="lock">🔒</span> <span id="loginHead">تسجيل الدخول للنظام</span></div>
+      <div class="card-body">
+        <div class="form-row">
+          <label for="loginEmail" id="loginEmailLabel">الإيميل</label>
+          <div class="field"><input type="email" id="loginEmail" placeholder="name@university.com" /></div>
+        </div>
+        <div class="form-row">
+          <label for="loginPassword" id="loginPasswordLabel">كلمة المرور</label>
+          <div class="field"><input type="password" id="loginPassword" placeholder="••••••••" /></div>
+        </div>
+        <button class="btn btn-gold btn-block" id="loginBtn" onclick="login()">الدخول</button>
+        <div id="loginMsg"></div>
+      </div>
+    </div>
+
+    <div id="registerTab" class="card hidden">
+      <div class="card-head"><span class="lock">🆕</span> <span id="registerHead">إنشاء حساب جديد</span></div>
+      <div class="card-body">
+        <div class="form-row">
+          <label for="regName" id="regNameLabel">الاسم</label>
+          <div class="field"><input type="text" id="regName" placeholder="اسمك الكامل" /></div>
+        </div>
+        <div class="form-row">
+          <label for="regUniversityId" id="regUniversityIdLabel">الرقم الجامعي</label>
+          <div class="field"><input type="text" id="regUniversityId" placeholder="مثال: 2021100045" required /></div>
+        </div>
+        <div class="form-row">
+          <label for="regEmail" id="regEmailLabel">الإيميل</label>
+          <div class="field"><input type="email" id="regEmail" placeholder="name@university.com" /></div>
+        </div>
+        <div class="form-row">
+          <label for="regPassword" id="regPasswordLabel">كلمة المرور</label>
+          <div class="field"><input type="password" id="regPassword" placeholder="••••••••" /></div>
+        </div>
+        <button class="btn btn-gold btn-block" id="registerBtn" onclick="register()">إنشاء حساب</button>
+        <div id="registerMsg"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="dashboard" class="hidden">
+    <div class="card">
+      <div class="card-head welcome-row">
+        <span id="welcomeMsg"></span>
+        <button class="btn btn-danger" id="logoutBtn" onclick="logout()">خروج</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head" id="newTicketHead">📝 إرسال طلب جديد</div>
+      <div class="card-body">
+        <input type="text" id="ticketTitle" placeholder="عنوان المشكلة" style="margin-bottom:12px" />
+        <textarea id="ticketDesc" rows="3" placeholder="وصف المشكلة" style="margin-bottom:12px"></textarea>
+        <select id="ticketType" style="margin-bottom:16px">
+          <option value="general" id="typeGeneral">مشكلة عامة</option>
+          <option value="mental_health" id="typeMental">مشكلة نفسية</option>
+          <option value="medical" id="typeMedical">مشكلة صحية</option>
+        </select>
+        <button class="btn btn-gold btn-block" id="sendTicketBtn" onclick="createTicket()">إرسال الطلب</button>
+        <div id="ticketMsg"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head welcome-row">
+        <span id="myTicketsHead">📋 طلباتي</span>
+        <button class="btn btn-outline" id="refreshTicketsBtn" onclick="loadTickets()">تحديث</button>
+      </div>
+      <div class="card-body" id="ticketsList"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const translations = {
+    ar: {
+      dir: 'rtl',
+      brandTitle: 'خدمات الطالب',
+      brandSubtitle: 'نظام دعم طلاب الجامعة',
+      langToggleBtn: 'En',
+      subbarText: 'مرحباً بك في بوابة خدمات الطالب — قدّم طلبك وتابع حالته أولاً بأول',
+      noticeTag: 'تنويه',
+      noticeBody: 'استخدم بريدك الجامعي وكلمة المرور الخاصة بك لتسجيل الدخول. الطلبة الجدد يمكنهم إنشاء حساب من تبويب "حساب جديد".',
+      tabLoginBtn: 'تسجيل الدخول',
+      tabRegisterBtn: 'حساب جديد',
+      loginHead: 'تسجيل الدخول للنظام',
+      loginEmailLabel: 'الإيميل',
+      loginPasswordLabel: 'كلمة المرور',
+      loginBtn: 'الدخول',
+      registerHead: 'إنشاء حساب جديد',
+      regNameLabel: 'الاسم',
+      regUniversityIdLabel: 'الرقم الجامعي',
+      regEmailLabel: 'الإيميل',
+      regPasswordLabel: 'كلمة المرور',
+      registerBtn: 'إنشاء حساب',
+      logoutBtn: 'خروج',
+      newTicketHead: '📝 إرسال طلب جديد',
+      typeGeneral: 'مشكلة عامة',
+      typeMental: 'مشكلة نفسية',
+      typeMedical: 'مشكلة صحية',
+      sendTicketBtn: 'إرسال الطلب',
+      myTicketsHead: '📋 طلباتي',
+      refreshTicketsBtn: 'تحديث',
+      ticketTitlePh: 'عنوان المشكلة',
+      ticketDescPh: 'وصف المشكلة',
+      studentReplyPh: 'اكتب ردك هنا...',
+      sendReplyBtn: 'إرسال',
+      welcomeLabel: 'مرحباً',
+      universityIdLabel: 'الرقم الجامعي',
+      noTicketsYet: 'لا يوجد طلبات بعد',
+      conversationLabel: 'المحادثة:',
+      adminSender: 'الإدارة',
+      youSender: 'أنت',
+      noReplyYet: 'لا يوجد رد بعد',
+    },
+    en: {
+      dir: 'ltr',
+      brandTitle: 'Student Services',
+      brandSubtitle: 'University Student Support System',
+      langToggleBtn: 'عربي',
+      subbarText: 'Welcome to the student services portal — submit your request and track its status',
+      noticeTag: 'Notice',
+      noticeBody: 'Use your university email and password to log in. New students can create an account from the "New Account" tab.',
+      tabLoginBtn: 'Login',
+      tabRegisterBtn: 'New Account',
+      loginHead: 'System Login',
+      loginEmailLabel: 'Email',
+      loginPasswordLabel: 'Password',
+      loginBtn: 'Login',
+      registerHead: 'Create New Account',
+      regNameLabel: 'Name',
+      regUniversityIdLabel: 'University ID',
+      regEmailLabel: 'Email',
+      regPasswordLabel: 'Password',
+      registerBtn: 'Create Account',
+      logoutBtn: 'Logout',
+      newTicketHead: '📝 Submit New Request',
+      typeGeneral: 'General Issue',
+      typeMental: 'Mental Health Issue',
+      typeMedical: 'Medical Issue',
+      sendTicketBtn: 'Submit Request',
+      myTicketsHead: '📋 My Requests',
+      refreshTicketsBtn: 'Refresh',
+      ticketTitlePh: 'Issue title',
+      ticketDescPh: 'Issue description',
+      studentReplyPh: 'Write your reply...',
+      sendReplyBtn: 'Send',
+      welcomeLabel: 'Welcome',
+      universityIdLabel: 'University ID',
+      noTicketsYet: 'No requests yet',
+      conversationLabel: 'Conversation:',
+      adminSender: 'Admin',
+      youSender: 'You',
+      noReplyYet: 'No reply yet',
+    },
+  };
+
+  let currentLang = localStorage.getItem('lang') || 'ar';
+
+  function applyLanguage() {
+    const t = translations[currentLang];
+    document.documentElement.lang = currentLang;
+    document.documentElement.dir = t.dir;
+    Object.keys(t).forEach(key => {
+      if (key === 'dir') return;
+      const el = document.getElementById(key);
+      if (el) el.textContent = t[key];
+    });
+    document.getElementById('ticketTitle').placeholder = t.ticketTitlePh;
+    document.getElementById('ticketDesc').placeholder = t.ticketDescPh;
+    if (user && document.getElementById('dashboard') && !document.getElementById('dashboard').classList.contains('hidden')) {
+      updateWelcomeMsg();
+      loadTickets();
+    }
+  }
+
+  function toggleLanguage() {
+    currentLang = currentLang === 'ar' ? 'en' : 'ar';
+    localStorage.setItem('lang', currentLang);
+    applyLanguage();
+  }
+
+  function updateWelcomeMsg() {
+    const t = translations[currentLang];
+    document.getElementById('welcomeMsg').textContent =
+      `${t.welcomeLabel} ${user.name} 👋  |  ${t.universityIdLabel}: ${user.university_id || '—'}`;
+  }
+
+  let token = localStorage.getItem('token');
+  let user = JSON.parse(localStorage.getItem('user') || 'null');
+
+  applyLanguage();
+
+  if (token && user) {
+    if (user.role === 'admin') {
+      window.location.href = '/admin.html';
+    } else {
+      showDashboard();
+    }
+  }
+
+  function showTab(tab) {
+    document.getElementById('loginTab').classList.toggle('hidden', tab !== 'login');
+    document.getElementById('registerTab').classList.toggle('hidden', tab !== 'register');
+    document.querySelectorAll('.tab').forEach((t, i) => {
+      t.classList.toggle('active', (tab === 'login' && i === 0) || (tab === 'register' && i === 1));
+    });
+  }
+
+  async function register() {
+    const name = document.getElementById('regName').value;
+    const university_id = document.getElementById('regUniversityId').value;
+    const email = document.getElementById('regEmail').value;
+    const password = document.getElementById('regPassword').value;
+
+    if (!university_id.trim()) {
+      const msg = document.getElementById('registerMsg');
+      msg.className = 'msg error';
+      msg.textContent = 'الرقم الجامعي مطلوب';
+      return;
+    }
+
+    const res = await fetch('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, email, password, university_id, role: 'student' })
+    });
+    const data = await res.json();
+    const msg = document.getElementById('registerMsg');
+    if (res.ok) {
+      msg.className = 'msg success';
+      msg.textContent = 'تم إنشاء الحساب! سجل دخولك الآن';
+      showTab('login');
+    } else {
+      msg.className = 'msg error';
+      msg.textContent = data.message;
+    }
+  }
+
+  async function login() {
+    const email = document.getElementById('loginEmail').value;
+    const password = document.getElementById('loginPassword').value;
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      token = data.token;
+      user = data.user;
+      localStorage.setItem('token', token);
+      localStorage.setItem('user', JSON.stringify(user));
+      if (data.redirectUrl) {
+        window.location.href = data.redirectUrl;
+      } else {
+        showDashboard();
+      }
+    } else {
+      const msg = document.getElementById('loginMsg');
+      msg.className = 'msg error';
+      msg.textContent = data.message;
+    }
+  }
+
+  function showDashboard() {
+    document.getElementById('authSection').classList.add('hidden');
+    document.getElementById('dashboard').classList.remove('hidden');
+    updateWelcomeMsg();
+    loadTickets();
+  }
+
+  function logout() {
+    localStorage.clear();
+    location.reload();
+  }
+
+  async function createTicket() {
+    const title = document.getElementById('ticketTitle').value;
+    const description = document.getElementById('ticketDesc').value;
+    const type = document.getElementById('ticketType').value;
+    const res = await fetch('/api/tickets', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+      body: JSON.stringify({ title, description, type })
+    });
+    const data = await res.json();
+    const msg = document.getElementById('ticketMsg');
+    if (res.ok) {
+      msg.className = 'msg success';
+      msg.textContent = 'تم إرسال الطلب بنجاح!';
+      document.getElementById('ticketTitle').value = '';
+      document.getElementById('ticketDesc').value = '';
+      loadTickets();
+    } else {
+      msg.className = 'msg error';
+      msg.textContent = data.message;
+    }
+  }
+
+  async function loadTickets() {
+    const res = await fetch('/api/tickets/my', {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    const tickets = await res.json();
+    const t9n = translations[currentLang];
+    const list = document.getElementById('ticketsList');
+    if (tickets.length === 0) {
+      list.innerHTML = `<p style="color:#888">${t9n.noTicketsYet}</p>`;
+      return;
+    }
+    list.innerHTML = tickets.map(t => `
+      <div class="ticket">
+        <strong>${t.title}</strong>
+        <span class="status status-${t.status}" style="float:left">${t.status}</span>
+        <p style="color:#666; margin-top:5px">${t.description}</p>
+        ${t.Replies?.length > 0 ? `
+          <div style="margin-top:10px; padding:10px; background:#e8f4fd; border-radius:6px;">
+            <strong>${t9n.conversationLabel}</strong>
+            ${t.Replies.map(r => `<p style="margin-top:6px;"><b>${r.senderRole === 'admin' ? t9n.adminSender : t9n.youSender}:</b> ${r.message}</p>`).join('')}
+          </div>
+        ` : `<p style="color:#aaa; font-size:13px; margin-top:5px;">${t9n.noReplyYet}</p>`}
+        <div style="margin-top:10px; display:flex; gap:10px;">
+          <input type="text" id="studentReply-${t.id}" placeholder="${t9n.studentReplyPh}" style="margin:0; flex:1" />
+          <button class="btn btn-gold" style="white-space:nowrap" onclick="sendStudentReply(${t.id})">${t9n.sendReplyBtn}</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  async function sendStudentReply(ticketId) {
+    const input = document.getElementById(`studentReply-${ticketId}`);
+    const message = input.value;
+    if (!message.trim()) return;
+    const res = await fetch(`/api/tickets/${ticketId}/reply`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+      body: JSON.stringify({ message })
+    });
+    if (res.ok) {
+      input.value = '';
+      loadTickets();
+    }
+  }
+</script>
+
+</body>
+</html>

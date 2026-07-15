@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة تحكم الأدمن</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-dark:#131f2c;
+    --navy:#1c3350;
+    --gold:#f0b90b;
+    --gold-dark:#d99e00;
+    --bg:#eef1f4;
+    --border:#e2e6ea;
+    --text:#243140;
+    --muted:#6b7a89;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body{ font-family:'Cairo', Tahoma, Arial, sans-serif; background:var(--bg); color:var(--text); }
+
+  .topbar{ background:var(--navy-dark); color:#fff; padding:14px 30px; }
+  .topbar-inner{ max-width:1000px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; }
+  .brand{ display:flex; align-items:center; gap:12px; }
+  .brand-icon{ width:42px; height:42px; border-radius:50%; background:var(--gold); color:var(--navy-dark);
+    display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+  .brand-text strong{ display:block; font-size:17px; font-weight:700; }
+  .brand-text span{ display:block; font-size:12px; color:#a7b6c5; margin-top:2px; }
+  .btn-danger-outline{ background:transparent; border:1px solid #e0483e; color:#ff8f87; padding:8px 18px;
+    border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit; }
+  .btn-danger-outline:hover{ background:#e0483e; color:#fff; }
+
+  .subbar{ background:#f4f6f8; border-bottom:1px solid var(--border); padding:9px 30px; font-size:13px; color:var(--muted); text-align:center; }
+
+  .wrap{ max-width:900px; margin:28px auto 60px; padding:0 20px; }
+
+  .card{ background:#fff; border-radius:12px; box-shadow:0 6px 20px rgba(20,30,45,.08); border:1px solid var(--border);
+    overflow:hidden; margin-bottom:18px; }
+  .card-head{ background:var(--navy); color:#fff; padding:14px 20px; font-weight:700; font-size:15px;
+    display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .card-body{ padding:20px; }
+
+  .badge{ background:var(--gold); color:var(--navy-dark); border-radius:20px; padding:2px 12px; font-size:12.5px; font-weight:700; margin-right:6px; }
+
+  .btn{ display:inline-block; padding:9px 18px; border-radius:8px; border:none; font-weight:700;
+    font-size:13.5px; cursor:pointer; font-family:inherit; transition:.15s; }
+  .btn-gold{ background:var(--gold); color:var(--navy-dark); }
+  .btn-gold:hover{ background:var(--gold-dark); }
+  .btn-outline-light{ background:transparent; border:1px solid rgba(255,255,255,.5); color:#fff; }
+  .btn-outline-light:hover{ background:rgba(255,255,255,.12); }
+
+  .ticket{ padding:0; }
+  .ticket h3{ font-size:16px; color:var(--navy); margin-bottom:6px; }
+  .ticket p{ color:#5c6b7a; margin-bottom:8px; font-size:14px; }
+  .ticket-meta{ font-size:12.5px; color:#8a97a3; margin-bottom:10px; }
+  .ticket-footer{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:6px; }
+
+  .status{ padding:3px 12px; border-radius:20px; font-size:12.5px; font-weight:700; }
+  .status-open{ color:#8a6400; background:#fff3cd; }
+  .status-in_progress{ color:#004085; background:#cce5ff; }
+  .status-closed{ color:#155724; background:#d4edda; }
+
+  select, input{ padding:8px 10px; border:1px solid var(--border); border-radius:8px; font-size:13.5px;
+    font-family:inherit; background:#fbfbfc; color:var(--text); }
+  select:focus, input:focus{ outline:none; border-color:var(--gold); box-shadow:0 0 0 3px rgba(240,185,11,.18); background:#fff; }
+
+  .reply-box{ margin-top:12px; display:flex; gap:10px; }
+  .reply-box input{ flex:1; }
+  .replies{ margin-top:10px; padding:12px; background:#f4f8fc; border-right:3px solid var(--navy); border-radius:8px; }
+  .replies strong{ font-size:13px; color:var(--navy); }
+  .reply-item{ padding:6px 0; border-bottom:1px solid #e5edf3; font-size:13.5px; }
+  .reply-item:last-child{ border-bottom:none; }
+
+  .hidden{ display:none; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-icon">🎓</div>
+      <div class="brand-text">
+        <strong>لوحة تحكم الإدارة</strong>
+        <span id="deptLabel">نظام دعم طلاب الجامعة</span>
+      </div>
+    </div>
+    <button class="btn-danger-outline" onclick="logout()">خروج</button>
+  </div>
+</div>
+<div class="subbar">إدارة ومتابعة كافة طلبات الطلاب والرد عليها</div>
+
+<div class="wrap">
+
+  <div id="dashboard">
+    <div class="card">
+      <div class="card-head">
+        <span>📋 كل الطلبات <span id="ticketCount" class="badge">0</span></span>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-outline-light" id="toggleIdBtn" onclick="toggleUniversityId()">🙈 إخفاء الرقم الجامعي</button>
+          <button class="btn btn-outline-light" onclick="loadTickets()">🔄 تحديث</button>
+        </div>
+      </div>
+    </div>
+    <div id="ticketsList"></div>
+  </div>
+
+</div>
+
+<script>
+  let token = localStorage.getItem('token');
+  let user = JSON.parse(localStorage.getItem('user') || 'null');
+  let showUniversityId = true;
+
+  function toggleUniversityId() {
+    showUniversityId = !showUniversityId;
+    const btn = document.getElementById('toggleIdBtn');
+    btn.textContent = showUniversityId ? '🙈 إخفاء الرقم الجامعي' : '👁️ إظهار الرقم الجامعي';
+    loadTickets();
+  }
+
+  const departmentNames = {
+    general: 'عام',
+    mental_health: 'الدعم النفسي',
+    medical: 'المركز الصحي',
+  };
+
+  if (!token || !user || user.role !== 'admin') {
+    alert('غير مسموح بالدخول، يرجى تسجيل الدخول أولاً كمسؤول.');
+    localStorage.clear();
+    window.location.href = '/';
+  } else {
+    const isGeneral = !user.department || user.department === 'all';
+    document.getElementById('deptLabel').textContent = isGeneral
+      ? 'أدمن عام — كل الطلبات'
+      : `أدمن مختص — قسم ${departmentNames[user.department] || user.department}`;
+    document.querySelector('#dashboard .card-head span').innerHTML =
+      `📋 ${isGeneral ? 'كل الطلبات' : 'طلبات ' + (departmentNames[user.department] || user.department)} <span id="ticketCount" class="badge">0</span>`;
+    loadTickets();
+  }
+
+  function logout() {
+    localStorage.clear();
+    window.location.href = '/';
+  }
+
+  async function loadTickets() {
+    const res = await fetch('/api/tickets', {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    const tickets = await res.json();
+    document.getElementById('ticketCount').textContent = tickets.length;
+
+    const list = document.getElementById('ticketsList');
+    if (tickets.length === 0) {
+      list.innerHTML = '<div class="card"><div class="card-body"><p style="color:#8a97a3">لا يوجد طلبات</p></div></div>';
+      return;
+    }
+
+    list.innerHTML = tickets.map(t => `
+      <div class="card ticket">
+        <div class="card-body">
+          <h3>${t.title}</h3>
+          <p>${t.description}</p>
+          <div class="ticket-meta">الطالب: ${t.User?.name} &nbsp;|&nbsp; الرقم الجامعي: ${showUniversityId ? (t.User?.universityId || '—') : '••••••••'} &nbsp;|&nbsp; النوع: ${t.type}</div>
+
+          ${t.Replies?.length > 0 ? `
+            <div class="replies">
+              <strong>المحادثة:</strong>
+              ${t.Replies.map(r => `<div class="reply-item"><b>${r.senderRole === 'admin' ? 'الإدارة' : (t.User?.name || 'الطالب')}:</b> ${r.message}</div>`).join('')}
+            </div>
+          ` : ''}
+
+          <div class="ticket-footer">
+            <span class="status status-${t.status}">${t.status}</span>
+            <select onchange="changeStatus(${t.id}, this.value)">
+              <option value="open" ${t.status==='open'?'selected':''}>Open</option>
+              <option value="in_progress" ${t.status==='in_progress'?'selected':''}>In Progress</option>
+              <option value="closed" ${t.status==='closed'?'selected':''}>Closed</option>
+            </select>
+          </div>
+
+          <div class="reply-box">
+            <input type="text" id="reply-${t.id}" placeholder="اكتب ردك هنا..." />
+            <button class="btn btn-gold" onclick="sendReply(${t.id})">إرسال الرد</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  async function changeStatus(id, status) {
+    await fetch(`/api/tickets/${id}/status`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+      body: JSON.stringify({ status })
+    });
+    loadTickets();
+  }
+
+  async function sendReply(id) {
+    const message = document.getElementById(`reply-${id}`).value;
+    if (!message) return;
+    const res = await fetch(`/api/tickets/${id}/reply`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+      body: JSON.stringify({ message })
+    });
+    if (res.ok) {
+      document.getElementById(`reply-${id}`).value = '';
+      loadTickets();
+    }
+  }
+</script>
+
+</body>
+</html>
